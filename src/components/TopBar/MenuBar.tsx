@@ -54,7 +54,7 @@ export default function MenuBar() {
             ],
         },
         {
-            label: 'AI Tools',
+            label: 'AI',
             submenu: [
                 { label: 'Generate Code', shortcut: 'Ctrl+Shift+G' },
                 { label: 'Explain Selection', shortcut: 'Ctrl+Shift+E' },
@@ -81,11 +81,11 @@ export default function MenuBar() {
                 <div key={menuItem.label} className="relative">
                     <motion.button
                         className={`px-2 py-1 text-xs rounded ${activeMenu === menuItem.label
-                                ? 'bg-[#252526] text-white'
-                                : 'text-gray-300 hover:bg-[#3c3c3c]'
+                                ? 'bg-editor-sidebar text-editor-text'
+                                : 'text-editor-text-dim hover:text-editor-text hover:bg-editor-sidebar'
                             }`}
                         onClick={() => handleMenuClick(menuItem.label)}
-                        whileHover={{ backgroundColor: activeMenu === menuItem.label ? '#252526' : '#3c3c3c' }}
+                        whileHover={{ backgroundColor: activeMenu === menuItem.label ? '#1c1c24' : '#1c1c2480' }}
                     >
                         {menuItem.label}
                     </motion.button>
@@ -93,21 +93,21 @@ export default function MenuBar() {
                     <AnimatePresence>
                         {activeMenu === menuItem.label && menuItem.submenu && (
                             <motion.div
-                                className="absolute left-0 top-full mt-1 bg-[#252526] border border-gray-700 shadow-lg rounded py-1 w-60 z-50"
-                                initial={{ opacity: 0, y: -10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -10 }}
+                                className="absolute left-0 top-full mt-1 bg-editor-sidebar border border-editor-border shadow-lg rounded-md py-1 w-64 z-50"
+                                initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: -10, scale: 0.95 }}
                                 transition={{ duration: 0.15 }}
                             >
-                                {menuItem.submenu.map((subItem) => (
+                                {menuItem.submenu.map((subItem, index) => (
                                     <div
                                         key={subItem.label}
-                                        className="px-4 py-1.5 hover:bg-[#04395e] flex justify-between items-center cursor-pointer"
+                                        className="px-4 py-1.5 hover:bg-editor-border flex justify-between items-center cursor-pointer group"
                                         onClick={() => handleMenuItemClick(subItem)}
                                     >
-                                        <span className="text-xs">{subItem.label}</span>
+                                        <span className="text-xs text-editor-text group-hover:text-editor-accent">{subItem.label}</span>
                                         {subItem.shortcut && (
-                                            <span className="text-xs text-gray-400">{subItem.shortcut}</span>
+                                            <span className="text-xs text-editor-text-dim bg-editor-bg px-1.5 py-0.5 rounded ml-3 group-hover:bg-editor-border">{subItem.shortcut}</span>
                                         )}
                                     </div>
                                 ))}

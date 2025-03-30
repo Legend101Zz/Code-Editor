@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CodeCraft Editor
+
+A futuristic VS Code-like text editor built for the Frontend UI Hackathon 2025.
+
+## Features
+
+- 🎨 Beautiful futuristic UI with purple/pink gradients
+- 📝 Monaco Editor integration with syntax highlighting
+- 🤖 AI code suggestions and performance analysis
+- 👥 Live collaboration visualization
+- 📂 File explorer with context menus
+- 🖥️ Terminal with command history
+
+## Terminal Features
+
+The terminal component includes:
+
+- Command history navigation with up/down arrows
+- Resizable interface (drag the top edge)
+- Maximize/minimize functionality
+- Built-in commands:
+  - `help` - Show available commands
+  - `clear` - Clear terminal output
+  - `echo [text]` - Echo text to the terminal
+  - `date` - Show current date and time
+  - `ls` - List files in current directory
+  - `pwd` - Show current directory
+  - `whoami` - Show current user
+  - `npm [command]` - Run npm commands
+  - `theme [name]` - Change terminal theme
+  - `ai [command]` - Interact with AI assistant
+
+## Technologies Used
+
+- Next.js 14
+- React 18
+- TypeScript
+- Tailwind CSS
+- Monaco Editor
+- Framer Motion
+- React Icons
+- React Hotkeys Hook
 
 ## Getting Started
 
-First, run the development server:
+1. Clone the repository:
+
+```bash
+git clone https://github.com/yourusername/code-editor-app.git
+cd code-editor-app
+```
+
+2. Install dependencies:
+
+```bash
+npm install
+```
+
+3. Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This project can be easily deployed to Vercel. See the deployment guide for detailed instructions.
 
-## Learn More
+## License
 
-To learn more about Next.js, take a look at the following resources:
+MIT
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Created for Frontend UI Hackathon 2025

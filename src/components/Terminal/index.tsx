@@ -1,16 +1,26 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { FiX, FiPlus, FiChevronUp, FiChevronDown } from 'react-icons/fi';
+import { FiX, FiPlus, FiChevronUp, FiChevronDown, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 import { motion } from 'framer-motion';
 
-export default function Terminal() {
+interface TerminalProps {
+    isOpen: boolean;
+    onClose: () => void;
+}
+
+export default function Terminal({ isOpen, onClose }: TerminalProps) {
     const [commands, setCommands] = useState<{ input: string; output: string }[]>([]);
     const [inputValue, setInputValue] = useState('');
     const [commandHistory, setCommandHistory] = useState<string[]>([]);
     const [historyIndex, setHistoryIndex] = useState(-1);
+    const [terminalHeight, setTerminalHeight] = useState<string>("200px");
+    const [isMaximized, setIsMaximized] = useState(false);
+
     const inputRef = useRef<HTMLInputElement>(null);
     const terminalRef = useRef<HTMLDivElement>(null);
+    const resizeStartYRef = useRef<number>(0);
+    const initialHeightRef = useRef<number>(200);
 
-    const terminalGreeting = "CodeCraft Terminal v1.0.0\nType 'help' to see available commands.";
+    const terminalGreeting = "CodeCraft Terminal v1.0.0\nWelcome to the future of coding.\nType 'help' to see available commands.";
 
     // Define available commands
     const availableCommands: Record<string, { description: string; action: (args: string[]) => string }> = {
@@ -61,6 +71,83 @@ export default function Terminal() {
                 }
             },
         },
+        theme: {
+            description: 'Change terminal theme',
+            action: (args) => {
+                if (args.length === 0) {
+                    return 'Available themes: dark, light, matrix, neon';
+                }
+                const theme = args[0].toLowerCase();
+                switch (theme) {
+                    case 'dark':
+                    case 'light':
+                    case 'matrix':
+                    case 'neon':
+                        return `Terminal theme changed to ${theme}`;
+                    default:
+                        return `Unknown theme: ${theme}. Available themes: dark, light, matrix, neon`;
+                }
+            }
+        },
+        ai: {
+            description: 'Interact with the AI assistant',
+            action: (args) => {
+                if (args.length === 0) {
+                    return 'How can I help you? Try "ai analyze", "ai suggest", or "ai explain"';
+                }
+                const command = args[0].toLowerCase();
+                switch (command) {
+                    case 'analyze':
+                        return 'Analyzing your current code...\n\nAnalysis complete. Your code has 0 errors, 2 warnings, and 3 suggestions for improvement.';
+                    case 'suggest':
+                        return 'Based on your codebase, I suggest refactoring the AuthService to use async/await instead of Promise chains.';
+                    case 'explain':
+                        return 'The selected code is using React\'s useEffect hook to fetch data when the component mounts and whenever the "id" dependency changes.';
+                    default:
+                        return `Unknown AI command: ${command}. Try "ai analyze", "ai suggest", or "ai explain"`;
+                }
+            }
+        }
+    };
+
+    // Start resizing terminal
+    const startResize = (e: React.MouseEvent) => {
+        e.preventDefault();
+        resizeStartYRef.current = e.clientY;
+        const computedHeight = window.getComputedStyle(terminalRef.current!).height;
+        initialHeightRef.current = parseInt(computedHeight, 10);
+
+        document.addEventListener('mousemove', handleResize);
+        document.addEventListener('mouseup', stopResize);
+    };
+
+    // Handle terminal resize
+    const handleResize = (e: MouseEvent) => {
+        if (!terminalRef.current) return;
+
+        const deltaY = resizeStartYRef.current - e.clientY;
+        const newHeight = initialHeightRef.current + deltaY;
+
+        // Set minimum height
+        if (newHeight >= 100) {
+            setTerminalHeight(`${newHeight}px`);
+        }
+    };
+
+    // Stop resizing terminal
+    const stopResize = () => {
+        document.removeEventListener('mousemove', handleResize);
+        document.removeEventListener('mouseup', stopResize);
+    };
+
+    // Toggle maximize/minimize terminal
+    const toggleMaximize = () => {
+        if (isMaximized) {
+            setTerminalHeight('200px');
+        } else {
+            setTerminalHeight('calc(100vh - 88px)'); // Full height minus header
+        }
+        setIsMaximized(!isMaximized);
     };
 
     // Focus input when terminal is clicked
@@ -137,84 +224,93 @@ export default function Terminal() {
         }
     };
 
-    // Focus input on load
+    // Focus input on load and whenever terminal opens
     useEffect(() => {
-        focusInput();
-    }, []);
+        if (isOpen) {
+            focusInput();
+        }
+    }, [isOpen]);
 
     return (
         <div
-            className="flex flex-col h-full bg-[#1e1e1e] text-white font-mono"
-            onClick={focusInput}
+            className="flex flex-col bg-editor-bg border-t border-editor-border"
+            style={{ height: terminalHeight }}
         >
-            <div className="flex items-center justify-between px-3 py-1 bg-[#252526] border-b border-gray-800">
-                <div className="flex items-center">
-                    <span className="text-xs">TERMINAL</span>
-                </div>
-                <div className="flex space-x-1">
-                    <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        className="p-1 text-gray-400 hover:text-white rounded"
-                    >
-                        <FiChevronUp className="w-3 h-3" />
-                    </motion.button>
-                    <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        className="p-1 text-gray-400 hover:text-white rounded"
-                    >
-                        <FiChevronDown className="w-3 h-3" />
-                    </motion.button>
-                    <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        className="p-1 text-gray-400 hover:text-white rounded"
-                    >
-                        <FiPlus className="w-3 h-3" />
-                    </motion.button>
-                    <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        className="p-1 text-gray-400 hover:text-white rounded"
-                    >
-                        <FiX className="w-3 h-3" />
-                    </motion.button>
-                </div>
-            </div>
+            {/* Resize handle */}
+            <div
+                className="h-1 cursor-row-resize bg-editor-border hover:bg-editor-accent"
+                onMouseDown={startResize}
+            ></div>
 
             <div
                 ref={terminalRef}
-                className="flex-1 overflow-y-auto p-2 text-sm"
+                className="flex flex-col flex-1 overflow-hidden font-mono"
+                onClick={focusInput}
             >
-                {/* Terminal greeting */}
-                <div className="mb-2 text-gray-400">{terminalGreeting}</div>
-
-                {/* Commands history */}
-                {commands.map((cmd, index) => (
-                    <div key={index} className="mb-2">
-                        <div className="flex">
-                            <span className="text-green-400">developer@localhost:~$</span>
-                            <span className="ml-2">{cmd.input}</span>
-                        </div>
-                        <div className="mt-1 whitespace-pre-line">{cmd.output}</div>
+                <div className="flex items-center justify-between px-3 py-1 bg-editor-sidebar border-b border-editor-border">
+                    <div className="flex items-center">
+                        <span className="text-xs font-medium text-editor-text">TERMINAL</span>
                     </div>
-                ))}
+                    <div className="flex space-x-1">
+                        <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.9 }}
+                            className="p-1 text-editor-text-dim hover:text-editor-text rounded"
+                            onClick={toggleMaximize}
+                            title={isMaximized ? "Minimize" : "Maximize"}
+                        >
+                            {isMaximized ? <FiMinimize2 className="w-3.5 h-3.5" /> : <FiMaximize2 className="w-3.5 h-3.5" />}
+                        </motion.button>
+                        <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.9 }}
+                            className="p-1 text-editor-text-dim hover:text-editor-text rounded"
+                            title="New Terminal"
+                        >
+                            <FiPlus className="w-3.5 h-3.5" />
+                        </motion.button>
+                        <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.9 }}
+                            className="p-1 text-editor-text-dim hover:text-editor-text rounded"
+                            onClick={onClose}
+                            title="Close Terminal"
+                        >
+                            <FiX className="w-3.5 h-3.5" />
+                        </motion.button>
+                    </div>
+                </div>
 
-                {/* Input prompt */}
-                <form onSubmit={handleSubmit} className="flex items-center">
-                    <span className="text-green-400">developer@localhost:~$</span>
-                    <input
-                        ref={inputRef}
-                        type="text"
-                        value={inputValue}
-                        onChange={(e) => setInputValue(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        className="flex-1 ml-2 bg-transparent outline-none caret-white"
-                        spellCheck="false"
-                        autoComplete="off"
-                    />
-                </form>
+                <div className="flex-1 overflow-y-auto p-2 text-sm bg-[#0d1117] text-editor-text">
+                    {/* Terminal greeting */}
+                    <div className="mb-2 text-editor-text-dim">{terminalGreeting}</div>
+
+                    {/* Commands history */}
+                    {commands.map((cmd, index) => (
+                        <div key={index} className="mb-2">
+                            <div className="flex">
+                                <span className="text-editor-accent">developer@codecraft:~$</span>
+                                <span className="ml-2">{cmd.input}</span>
+                            </div>
+                            <div className="mt-1 whitespace-pre-line">{cmd.output}</div>
+                        </div>
+                    ))}
+
+                    {/* Input prompt */}
+                    <form onSubmit={handleSubmit} className="flex items-center">
+                        <span className="text-editor-accent">developer@codecraft:~$</span>
+                        <input
+                            ref={inputRef}
+                            type="text"
+                            value={inputValue}
+                            onChange={(e) => setInputValue(e.target.value)}
+                            onKeyDown={handleKeyDown}
+                            className="flex-1 ml-2 bg-transparent outline-none caret-editor-accent text-editor-text terminal-input"
+                            spellCheck="false"
+                            autoComplete="off"
+                        />
+                    </form>
+                </div>
             </div>
         </div>
     );
