@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FiChevronRight, FiChevronDown, FiFolder, FiFile, FiPlus, FiTrash2, FiMoreVertical, FiCopy, FiEdit, FiDownload } from 'react-icons/fi';
+import { FiChevronRight, FiFolder, FiPlus, FiTrash2, FiMoreVertical, FiCopy, FiEdit, FiDownload } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FileNode } from '../../data/sampleCode';
 

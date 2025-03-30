@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FiAlertCircle, FiAlertTriangle, FiInfo, FiXCircle, FiClock, FiCheck, FiCpu, FiZap, FiChevronDown, FiArrowRight } from 'react-icons/fi';
+import { FiAlertCircle, FiAlertTriangle, FiInfo, FiClock, FiCheck, FiCpu, FiZap, FiChevronDown, FiArrowRight } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface CodeIssue {

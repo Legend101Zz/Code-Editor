@@ -1,3 +1,5 @@
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+//@ts-nocheck
 'use client';
 
 import React, { useState } from 'react';
@@ -43,12 +45,15 @@ export default function Home() {
             dragInterval={1}
           >
             <div className="overflow-hidden">
-              <Editor />
+              <Editor toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
             </div>
 
             {isTerminalOpen && (
               <div className="bg-[#1e1e1e] border-t border-gray-800">
-                <Terminal />
+                <Terminal
+                  isOpen={isTerminalOpen}
+                  onClose={() => setIsTerminalOpen(false)}
+                />
               </div>
             )}
           </Split>

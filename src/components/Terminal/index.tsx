@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { FiX, FiPlus, FiChevronUp, FiChevronDown, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
+import { FiX, FiPlus, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 import { motion } from 'framer-motion';
 
 interface TerminalProps {

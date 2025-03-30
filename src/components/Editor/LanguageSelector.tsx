@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FiCode, FiChevronDown } from 'react-icons/fi';
+import { FiChevronDown } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface LanguageSelectorProps {
@@ -68,6 +68,7 @@ export default function LanguageSelector({
     };
 
     // Language color
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const getLanguageColor = (lang: string) => {
         switch (lang) {
             case 'javascript':
