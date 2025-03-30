@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FiChevronRight, FiChevronDown, FiFolder, FiFile, FiPlus, FiTrash2 } from 'react-icons/fi';
+import { FiChevronRight, FiFolder, FiPlus, FiTrash2 } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface FileItem {
@@ -15,6 +15,7 @@ export default function Explorer() {
         'folder-2': false,
     });
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [files, setFiles] = useState<FileItem[]>([
         {
             id: 'folder-1',

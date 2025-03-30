@@ -26,8 +26,8 @@ export default function Sidebar() {
                         <motion.div
                             key={section.id}
                             className={`p-2 cursor-pointer relative ${activeSection === section.id
-                                    ? 'text-white'
-                                    : 'text-gray-400 hover:text-white'
+                                ? 'text-white'
+                                : 'text-gray-400 hover:text-white'
                                 }`}
                             whileHover={{ scale: 1.1 }}
                             whileTap={{ scale: 0.95 }}

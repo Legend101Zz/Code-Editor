@@ -42,6 +42,7 @@ export default function CodeEditor() {
     const [activeTab, setActiveTab] = useState<string>('1');
     const [theme, setTheme] = useState<string>('vs-dark');
     const [language, setLanguage] = useState<string>('typescript');
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [editorOptions, setEditorOptions] = useState({
         fontSize: 14,
         lineNumbers: 'on',
@@ -57,6 +58,7 @@ export default function CodeEditor() {
     const [monacoInstance, setMonacoInstance] = useState<Monaco | null>(null);
 
     // Handle editor mount and configuration
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const handleEditorDidMount = (editor: any, monaco: Monaco) => {
         setMonacoInstance(monaco);
 
