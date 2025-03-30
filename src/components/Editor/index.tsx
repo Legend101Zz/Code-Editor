@@ -2,11 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import Editor, { Monaco } from '@monaco-editor/react';
-import { FiSettings, FiSave, FiZap } from 'react-icons/fi';
+import { FiSettings, FiSave, FiShare2, FiZap } from 'react-icons/fi';
 import { motion } from 'framer-motion';
 import EditorTabs from './EditorTabs';
 import ThemeSelector from './ThemeSelector';
 import LanguageSelector from './LanguageSelector';
+import AICodeSuggestions from './AICodeSuggestions';
+import Minimap from './Minimap';
+import ErrorAnalyzer from './ErrorAnalyzer';
 import { useHotkeys } from 'react-hotkeys-hook';
 
 // Sample initial code
@@ -35,6 +38,7 @@ interface Tab {
     content: string;
 }
 
+
 export default function CodeEditor() {
     const [tabs, setTabs] = useState<Tab[]>([
         { id: '1', name: 'App.tsx', language: 'typescript', content: INITIAL_CODE }
@@ -42,14 +46,18 @@ export default function CodeEditor() {
     const [activeTab, setActiveTab] = useState<string>('1');
     const [theme, setTheme] = useState<string>('vs-dark');
     const [language, setLanguage] = useState<string>('typescript');
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [editorOptions, setEditorOptions] = useState({
         fontSize: 14,
         lineNumbers: 'on',
-        minimap: { enabled: true },
+        minimap: { enabled: false }, // Disable built-in minimap as we're using our custom one
         scrollBeyondLastLine: false,
-        wordWrap: 'on'
+        wordWrap: 'on',
+        renderLineHighlight: 'all',
+        cursorBlinking: 'smooth',
+        cursorSmoothCaretAnimation: true,
+        smoothScrolling: true
     });
+    const [showErrorPanel, setShowErrorPanel] = useState<boolean>(true);
 
     // Get current active tab
     const currentTab = tabs.find(tab => tab.id === activeTab);
@@ -57,10 +65,13 @@ export default function CodeEditor() {
     // Monaco instance reference
     const [monacoInstance, setMonacoInstance] = useState<Monaco | null>(null);
 
+    // Editor reference
+    const [editorInstance, setEditorInstance] = useState<any>(null);
+
     // Handle editor mount and configuration
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const handleEditorDidMount = (editor: any, monaco: Monaco) => {
         setMonacoInstance(monaco);
+        setEditorInstance(editor);
 
         // Add custom themes
         monaco.editor.defineTheme('monokai', {
@@ -101,6 +112,14 @@ export default function CodeEditor() {
             label: 'Save File',
             keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS],
             run: () => handleSave()
+        });
+
+        // Add code analysis action
+        editor.addAction({
+            id: 'analyze-code',
+            label: 'Analyze Code',
+            keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyL],
+            run: () => setShowErrorPanel(!showErrorPanel)
         });
     };
 
@@ -173,6 +192,59 @@ export default function CodeEditor() {
         }
     }, [theme, monacoInstance]);
 
+    // Navigate to a specific line in the editor
+    const navigateToLine = (lineNumber: number) => {
+        if (editorInstance) {
+            editorInstance.revealLineInCenter(lineNumber);
+            editorInstance.setPosition({ lineNumber, column: 1 });
+            editorInstance.focus();
+        }
+    };
+
+    // Handle applying AI suggestion
+    const handleApplySuggestion = (suggestion: string) => {
+        if (editorInstance) {
+            const position = editorInstance.getPosition();
+            const selection = editorInstance.getSelection();
+
+            // If there's a selection, replace it
+            if (selection.startLineNumber !== selection.endLineNumber ||
+                selection.startColumn !== selection.endColumn) {
+                editorInstance.executeEdits('ai-suggestion', [{
+                    range: selection,
+                    text: suggestion,
+                }]);
+            } else {
+                // Otherwise, insert at current position
+                editorInstance.executeEdits('ai-suggestion', [{
+                    range: {
+                        startLineNumber: position.lineNumber,
+                        startColumn: position.column,
+                        endLineNumber: position.lineNumber,
+                        endColumn: position.column,
+                    },
+                    text: suggestion,
+                }]);
+            }
+        }
+    };
+
+    // Status line information
+    const [statusInfo, setStatusInfo] = useState({ line: 1, column: 1 });
+
+    useEffect(() => {
+        if (editorInstance) {
+            const disposable = editorInstance.onDidChangeCursorPosition((e) => {
+                setStatusInfo({
+                    line: e.position.lineNumber,
+                    column: e.position.column
+                });
+            });
+
+            return () => disposable.dispose();
+        }
+    }, [editorInstance]);
+
     return (
         <div className="flex flex-col h-full">
             <div className="flex items-center justify-between p-1 bg-[#252526] border-b border-gray-800">
@@ -202,36 +274,64 @@ export default function CodeEditor() {
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.95 }}
                         className="p-1 rounded hover:bg-gray-700"
-                        title="Settings"
+                        onClick={() => setShowErrorPanel(!showErrorPanel)}
+                        title="Toggle Error Panel (Ctrl+L)"
                     >
                         <FiSettings className="w-4 h-4" />
                     </motion.button>
                 </div>
             </div>
 
-            <div className="flex-1 overflow-hidden">
-                <Editor
-                    height="100%"
-                    defaultLanguage={language}
-                    language={language}
-                    theme={theme}
-                    value={currentTab?.content}
-                    onChange={handleCodeChange}
-                    onMount={handleEditorDidMount}
-                    options={editorOptions}
+            <div className="flex-1 flex overflow-hidden relative">
+                {/* Main editor area */}
+                <div className="flex-1 relative overflow-hidden">
+                    <Editor
+                        height="100%"
+                        defaultLanguage={language}
+                        language={language}
+                        theme={theme}
+                        value={currentTab?.content}
+                        onChange={handleCodeChange}
+                        onMount={handleEditorDidMount}
+                        options={editorOptions}
+                    />
+
+                    {/* AI Code suggestions popup */}
+                    <AICodeSuggestions
+                        code={currentTab?.content || ''}
+                        language={language}
+                        onAcceptSuggestion={handleApplySuggestion}
+                    />
+                </div>
+
+                {/* Custom Minimap */}
+                <Minimap
+                    code={currentTab?.content || ''}
+                    height={500}
+                    onNavigate={navigateToLine}
                 />
+
+                {/* Error analyzer panel */}
+                {showErrorPanel && (
+                    <div className="w-64">
+                        <ErrorAnalyzer
+                            code={currentTab?.content || ''}
+                            language={language}
+                        />
+                    </div>
+                )}
             </div>
 
             {/* Status bar */}
             <div className="flex items-center justify-between px-3 py-1 text-xs bg-[#007acc] text-white">
                 <div className="flex items-center space-x-3">
-                    <span>{language.toUpperCase()}</span>
-                    <span>Ln 1, Col 1</span>
+                    <span className="font-semibold">{language.toUpperCase()}</span>
+                    <span>Ln {statusInfo.line}, Col {statusInfo.column}</span>
                     <span>UTF-8</span>
                 </div>
                 <div className="flex items-center space-x-2">
                     <FiZap className="w-3 h-3" />
-                    <span>AI Assistant Ready</span>
+                    <span>AI Assistant Active</span>
                 </div>
             </div>
         </div>
