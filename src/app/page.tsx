@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import Sidebar from '@/components/Sidebar';
-import Topbar from '@/components/Topbar';
-import Editor from '@/components/Editor';
-import Terminal from '@/components/Terminal';
+import Sidebar from '@/components/Sidebar/index';
+import Topbar from '@/components/TopBar';
+import Editor from '@/components/Editor/index';
+import Terminal from '@/components/Terminal/index';
 import Split from 'react-split';
 import { motion } from 'framer-motion';
 
