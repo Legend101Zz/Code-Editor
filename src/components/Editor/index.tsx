@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Editor, { Monaco } from '@monaco-editor/react';
-import { FiSettings, FiSave, FiShare2, FiZap } from 'react-icons/fi';
+import { FiSettings, FiSave, FiZap } from 'react-icons/fi';
 import { motion } from 'framer-motion';
 import EditorTabs from './EditorTabs';
 import ThemeSelector from './ThemeSelector';
